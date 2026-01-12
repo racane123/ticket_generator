@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sequential Number Generator & Layout Tool</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 1024px) {
+            .grid-container {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .settings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input:disabled {
+            background-color: #f9fafb;
+            cursor: not-allowed;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            padding-top: 8px;
+        }
+
+        .info-highlight {
+            font-weight: 600;
+            color: #3b82f6;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 128px;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        .upload-icon {
+            width: 32px;
+            height: 32px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .upload-subtext {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .image-preview {
+            position: relative;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 4px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        .select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .color-input {
+            width: 100%;
+            height: 40px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .align-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .align-btn:hover {
+            background: #f9fafb;
+        }
+
+        .align-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-disabled {
+            background: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            padding: 12px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: #1e40af;
+            margin-bottom: 16px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .canvas-wrapper {
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f9fafb;
+        }
+
+        .canvas {
+            position: relative;
+            background: white;
+            cursor: move;
+            width: 100%;
+            max-height: 500px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .canvas-border {
+            position: absolute;
+            inset: 0;
+            border: 2px dashed #9ca3af;
+            pointer-events: none;
+        }
+
+        .number-element {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            user-select: none;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .position-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .preview-controls {
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .preview-btn {
+            padding: 8px 16px;
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .preview-btn:hover:not(:disabled) {
+            background: #d1d5db;
+        }
+
+        .preview-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .sheet-preview {
+            margin-top: 24px;
+        }
+
+        .sheet-preview-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .sheet-container {
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            padding: 16px;
+            background: white;
+            overflow: auto;
+        }
+
+        .sheet {
+            border: 1px solid #9ca3af;
+            width: 612px;
+            height: 1008px;
+            position: relative;
+            transform: scale(0.5);
+            transform-origin: top left;
+            margin-bottom: -504px;
+        }
+
+        .ticket {
+            position: absolute;
+            border: 1px solid #bfdbfe;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .ticket-number {
+            position: absolute;
+            color: #6b7280;
+            transform: translate(-50%, -50%);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .number-elements-list {
+            margin-top: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .number-element-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .number-element-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .number-element-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .number-element-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .number-element-controls button {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .btn-remove-element {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-remove-element:hover {
+            background: #dc2626;
+        }
+
+        .btn-select-element {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-select-element:hover {
+            background: #2563eb;
+        }
+
+        .number-element-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .number-element-fields.full-width {
+            grid-template-columns: 1fr;
+        }
+
+        .number-element-preview {
+            margin-top: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            text-align: center;
+            border: 1px dashed #d1d5db;
+        }
+
+        .add-element-btn {
+            width: 100%;
+            padding: 10px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .add-element-btn:hover {
+            background: #059669;
+        }
+
+        .number-element.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .number-element-draggable {
+            cursor: move;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        function NumberGeneratorApp() {
+            const [endNumber, setEndNumber] = useState(100);
+            const [leadingZeros, setLeadingZeros] = useState(true);
+            const [generated, setGenerated] = useState(false);
+            const [previewIndex, setPreviewIndex] = useState(0);
+            
+            const [backgroundImage, setBackgroundImage] = useState(null);
+            const [imageFile, setImageFile] = useState(null);
+            const fileInputRef = useRef(null);
+            
+            const [ticketWidth, setTicketWidth] = useState(3.5);
+            const [ticketHeight, setTicketHeight] = useState(2);
+            
+            const [sheetMarginTop, setSheetMarginTop] = useState(0.25);
+            const [sheetMarginBottom, setSheetMarginBottom] = useState(0.25);
+            const [sheetMarginLeft, setSheetMarginLeft] = useState(0.25);
+            const [sheetMarginRight, setSheetMarginRight] = useState(0.25);
+            
+            const [fontSize, setFontSize] = useState(48);
+            const [fontFamily, setFontFamily] = useState('Arial');
+            const [textColor, setTextColor] = useState('#000000');
+            const [textAlign, setTextAlign] = useState('center');
+            
+            // Multiple number elements on each ticket
+            const [numberElements, setNumberElements] = useState([
+                { id: 1, x: 50, y: 50, valueOffset: 0, fontSize: 48, fontFamily: 'Arial', textColor: '#000000', textAlign: 'center' }
+            ]);
+            const [selectedElementId, setSelectedElementId] = useState(1);
+            const [isDragging, setIsDragging] = useState(false);
+            const [draggingElementId, setDraggingElementId] = useState(null);
+            const canvasRef = useRef(null);
+            
+            // Get selected element or first element
+            const selectedElement = numberElements.find(el => el.id === selectedElementId) || numberElements[0];
+            
+            const sheetWidth = 8.5;
+            const sheetHeight = 14;
+            const usableWidth = sheetWidth - sheetMarginLeft - sheetMarginRight;
+            const usableHeight = sheetHeight - sheetMarginTop - sheetMarginBottom;
+            const ticketsPerRow = Math.floor(usableWidth / ticketWidth);
+            const ticketsPerColumn = Math.floor(usableHeight / ticketHeight);
+            const ticketsPerPage = ticketsPerRow * ticketsPerColumn;
+            const totalPages = Math.ceil(endNumber / ticketsPerPage);
+            
+            const formatNumber = (num) => {
+                if (!leadingZeros) return num.toString();
+                const digits = endNumber.toString().length;
+                return num.toString().padStart(digits, '0');
+            };
+            
+            const generateSequence = () => {
+                setGenerated(true);
+                setPreviewIndex(0);
+            };
+            
+            const handleMouseDown = (e) => {
+                if (!canvasRef.current) return;
+                const rect = canvasRef.current.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Check which element was clicked
+                for (const element of numberElements) {
+                    const numberX = (element.x / 100) * rect.width;
+                    const numberY = (element.y / 100) * rect.height;
+                    const distance = Math.sqrt(Math.pow(x - numberX, 2) + Math.pow(y - numberY, 2));
+                    
+                    if (distance < 50) {
+                        setSelectedElementId(element.id);
+                        setIsDragging(true);
+                        setDraggingElementId(element.id);
+                        break;
+                    }
+                }
+            };
+            
+            const handleMouseMove = (e) => {
+                if (!isDragging || !canvasRef.current || !draggingElementId) return;
+                const rect = canvasRef.current.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const xPercent = Math.max(0, Math.min(100, (x / rect.width) * 100));
+                const yPercent = Math.max(0, Math.min(100, (y / rect.height) * 100));
+                
+                setNumberElements(prev => prev.map(el => 
+                    el.id === draggingElementId 
+                        ? { ...el, x: xPercent, y: yPercent }
+                        : el
+                ));
+            };
+            
+            const handleMouseUp = () => {
+                setIsDragging(false);
+                setDraggingElementId(null);
+            };
+            
+            const addNumberElement = () => {
+                const newId = Math.max(...numberElements.map(el => el.id), 0) + 1;
+                const newElement = {
+                    id: newId,
+                    x: 50,
+                    y: 50 + (numberElements.length * 20),
+                    valueOffset: 0,
+                    fontSize: fontSize,
+                    fontFamily: fontFamily,
+                    textColor: textColor,
+                    textAlign: textAlign
+                };
+                setNumberElements([...numberElements, newElement]);
+                setSelectedElementId(newId);
+            };
+            
+            const removeNumberElement = (id) => {
+                if (numberElements.length <= 1) {
+                    alert('You must have at least one number element on the ticket.');
+                    return;
+                }
+                const updated = numberElements.filter(el => el.id !== id);
+                setNumberElements(updated);
+                if (selectedElementId === id) {
+                    setSelectedElementId(updated[0].id);
+                }
+            };
+            
+            const updateNumberElement = (id, updates) => {
+                setNumberElements(prev => prev.map(el => 
+                    el.id === id ? { ...el, ...updates } : el
+                ));
+            };
+            
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    setImageFile(file);
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        setBackgroundImage(event.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            const removeImage = () => {
+                setBackgroundImage(null);
+                setImageFile(null);
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            };
+            
+            useEffect(() => {
+                if (isDragging) {
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+                    return () => {
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                    };
+                }
+            }, [isDragging]);
+            
+            const generatePDF = async () => {
+                try {
+                    if (!window.jspdf) {
+                        alert('Loading PDF library... Please wait and try again in a moment.');
+                        return;
+                    }
+                    
+                    const { jsPDF } = window.jspdf;
+                    
+                    console.log('Creating PDF...');
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'in',
+                        format: [8.5, 14]
+                    });
+                    
+                    const hexToRgb = (hex) => {
+                        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                        return result ? {
+                            r: parseInt(result[1], 16),
+                            g: parseInt(result[2], 16),
+                            b: parseInt(result[3], 16)
+                        } : { r: 0, g: 0, b: 0 };
+                    };
+                    
+                    const rgb = hexToRgb(textColor);
+                    console.log('Processing ' + endNumber + ' numbers...');
+                    
+                    for (let num = 1; num <= endNumber; num++) {
+                        const positionOnPage = (num - 1) % ticketsPerPage;
+                        const row = Math.floor(positionOnPage / ticketsPerRow);
+                        const col = positionOnPage % ticketsPerRow;
+                        
+                        if (num > 1 && positionOnPage === 0) {
+                            pdf.addPage();
+                            console.log('Added page ' + Math.ceil(num / ticketsPerPage));
+                        }
+                        
+                        const ticketX = sheetMarginLeft + (col * ticketWidth);
+                        const ticketY = sheetMarginTop + (row * ticketHeight);
+                        
+                        if (backgroundImage) {
+                            try {
+                                pdf.addImage(
+                                    backgroundImage,
+                                    'JPEG',
+                                    ticketX,
+                                    ticketY,
+                                    ticketWidth,
+                                    ticketHeight
+                                );
+                            } catch (imgError) {
+                                console.warn('Image error on ticket ' + num);
+                            }
+                        }
+                        
+                        // Render all number elements on this ticket
+                        numberElements.forEach(element => {
+                            const elementRgb = hexToRgb(element.textColor);
+                            const numberX = ticketX + (element.x / 100) * ticketWidth;
+                            const numberY = ticketY + (element.y / 100) * ticketHeight;
+                            
+                            // Calculate the actual number value (num + offset)
+                            const actualNum = num + element.valueOffset;
+                            const formattedNum = formatNumber(actualNum);
+                            
+                            pdf.setFontSize(element.fontSize);
+                            pdf.setFont(element.fontFamily.toLowerCase().replace(/\s+/g, ''), 'normal');
+                            pdf.setTextColor(elementRgb.r, elementRgb.g, elementRgb.b);
+                            pdf.text(formattedNum, numberX, numberY, { 
+                                align: element.textAlign,
+                                baseline: 'middle'
+                            });
+                        });
+                    }
+                    
+                    console.log('Saving PDF...');
+                    const filename = 'tickets-' + endNumber + '-' + Date.now() + '.pdf';
+                    pdf.save(filename);
+                    console.log('PDF saved as: ' + filename);
+                    
+                } catch (error) {
+                    console.error('PDF Error:', error);
+                    alert('Error: ' + error.message + '\n\nCheck browser console (F12) for details.');
+                }
+            };
+            
+            return (
+                <div className="container">
+                    <h1>Sequential Number Generator & Layout Tool</h1>
+                    
+                    <div className="grid-container">
+                        <div className="settings-panel">
+                            {/* Number Settings */}
+                            <div className="card">
+                                <div className="card-title">
+                                    ⚙️ Number Settings
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Starting Number</label>
+                                    <input type="text" value="0001" disabled className="form-input" />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Ending Number</label>
+                                    <input 
+                                        type="number" 
+                                        value={endNumber} 
+                                        onChange={(e) => setEndNumber(Math.max(1, parseInt(e.target.value) || 1))}
+                                        className="form-input"
+                                        min="1"
+                                    />
+                                </div>
+                                
+                                <div className="checkbox-group">
+                                    <input 
+                                        type="checkbox" 
+                                        id="leadingZeros"
+                                        checked={leadingZeros}
+                                        onChange={(e) => setLeadingZeros(e.target.checked)}
+                                        className="checkbox"
+                                    />
+                                    <label htmlFor="leadingZeros" className="form-label" style={{marginBottom: 0}}>
+                                        Use Leading Zeros
+                                    </label>
+                                </div>
+                                
+                                <div className="info-text">
+                                    Preview: {formatNumber(1)}, {formatNumber(2)}, ..., {formatNumber(endNumber)}
+                                </div>
+                            </div>
+                            
+                            {/* Ticket Dimensions */}
+                            <div className="card">
+                                <div className="card-title">📏 Ticket Dimensions</div>
+                                
+                                <div className="grid-2">
+                                    <div>
+                                        <label className="form-label">Width (inches)</label>
+                                        <input 
+                                            type="number" 
+                                            value={ticketWidth}
+                                            onChange={(e) => setTicketWidth(Math.max(0.5, parseFloat(e.target.value) || 0.5))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="form-label">Height (inches)</label>
+                                        <input 
+                                            type="number" 
+                                            value={ticketHeight}
+                                            onChange={(e) => setTicketHeight(Math.max(0.5, parseFloat(e.target.value) || 0.5))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="info-text">
+                                    <div>Legal Sheet: 8.5" × 14"</div>
+                                    <div className="info-highlight">
+                                        {ticketsPerRow} × {ticketsPerColumn} = {ticketsPerPage} tickets/page
+                                    </div>
+                                    <div>Total Pages: {totalPages}</div>
+                                </div>
+                            </div>
+                            
+                            {/* Background Upload */}
+                            <div className="card">
+                                <div className="card-title">📤 Ticket Background</div>
+                                
+                                {!backgroundImage ? (
+                                    <div>
+                                        <input 
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleImageUpload}
+                                            className="hidden"
+                                            id="imageUpload"
+                                        />
+                                        <label htmlFor="imageUpload" className="upload-area">
+                                            <div className="upload-icon">📁</div>
+                                            <span className="upload-text">Click to upload ticket background</span>
+                                            <span className="upload-subtext">PNG, JPG, or GIF</span>
+                                        </label>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="image-preview">
+                                            <img src={backgroundImage} alt="Ticket background" className="preview-image" />
+                                            <button onClick={removeImage} className="remove-btn">✕</button>
+                                        </div>
+                                        <p className="info-text">Background image will be stretched to fit ticket dimensions</p>
+                                    </div>
+                                )}
+                            </div>
+                            
+                            {/* Sheet Margins */}
+                            <div className="card">
+                                <div className="card-title">📐 Sheet Margins (inches)</div>
+                                
+                                <div className="grid-2">
+                                    <div>
+                                        <label className="form-label">Top</label>
+                                        <input 
+                                            type="number"
+                                            value={sheetMarginTop}
+                                            onChange={(e) => setSheetMarginTop(Math.max(0, parseFloat(e.target.value) || 0))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="form-label">Bottom</label>
+                                        <input 
+                                            type="number"
+                                            value={sheetMarginBottom}
+                                            onChange={(e) => setSheetMarginBottom(Math.max(0, parseFloat(e.target.value) || 0))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="form-label">Left</label>
+                                        <input 
+                                            type="number"
+                                            value={sheetMarginLeft}
+                                            onChange={(e) => setSheetMarginLeft(Math.max(0, parseFloat(e.target.value) || 0))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="form-label">Right</label>
+                                        <input 
+                                            type="number"
+                                            value={sheetMarginRight}
+                                            onChange={(e) => setSheetMarginRight(Math.max(0, parseFloat(e.target.value) || 0))}
+                                            step="0.1"
+                                            className="form-input"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Multiple Number Elements */}
+                            <div className="card">
+                                <div className="card-title">🔢 Number Elements on Ticket</div>
+                                
+                                <div className="number-elements-list">
+                                    {numberElements.map((element) => {
+                                        const isSelected = element.id === selectedElementId;
+                                        return (
+                                            <div 
+                                                key={element.id} 
+                                                className={`number-element-item ${isSelected ? 'active' : ''}`}
+                                            >
+                                                <div className="number-element-header">
+                                                    <span className="number-element-title">
+                                                        Element #{element.id}
+                                                        {isSelected && <span style={{marginLeft: '8px', color: '#3b82f6'}}>(Selected)</span>}
+                                                    </span>
+                                                    <div className="number-element-controls">
+                                                        <button
+                                                            className="btn-select-element"
+                                                            onClick={() => setSelectedElementId(element.id)}
+                                                        >
+                                                            Select
+                                                        </button>
+                                                        <button
+                                                            className="btn-remove-element"
+                                                            onClick={() => removeNumberElement(element.id)}
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
+                                                {isSelected && (
+                                                    <div className="number-element-fields">
+                                                        <div>
+                                                            <label className="form-label">Value Offset</label>
+                                                            <input
+                                                                type="number"
+                                                                value={element.valueOffset}
+                                                                onChange={(e) => updateNumberElement(element.id, { valueOffset: parseInt(e.target.value) || 0 })}
+                                                                className="form-input"
+                                                                placeholder="0"
+                                                            />
+                                                            <div className="info-text" style={{fontSize: '0.75rem', marginTop: '4px'}}>
+                                                                Adds to ticket number (e.g., -1, 0, +1)
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div>
+                                                            <label className="form-label">Font Size (pt)</label>
+                                                            <input
+                                                                type="number"
+                                                                value={element.fontSize}
+                                                                onChange={(e) => updateNumberElement(element.id, { fontSize: Math.max(8, parseInt(e.target.value) || 8) })}
+                                                                className="form-input"
+                                                            />
+                                                        </div>
+                                                        
+                                                        <div>
+                                                            <label className="form-label">Font Family</label>
+                                                            <select
+                                                                value={element.fontFamily}
+                                                                onChange={(e) => updateNumberElement(element.id, { fontFamily: e.target.value })}
+                                                                className="select"
+                                                            >
+                                                                <option value="Arial">Arial</option>
+                                                                <option value="Helvetica">Helvetica</option>
+                                                                <option value="Times New Roman">Times New Roman</option>
+                                                                <option value="Courier New">Courier New</option>
+                                                                <option value="Georgia">Georgia</option>
+                                                                <option value="Verdana">Verdana</option>
+                                                            </select>
+                                                        </div>
+                                                        
+                                                        <div>
+                                                            <label className="form-label">Text Color</label>
+                                                            <input
+                                                                type="color"
+                                                                value={element.textColor}
+                                                                onChange={(e) => updateNumberElement(element.id, { textColor: e.target.value })}
+                                                                className="color-input"
+                                                            />
+                                                        </div>
+                                                        
+                                                        <div className="number-element-fields full-width">
+                                                            <label className="form-label">Alignment</label>
+                                                            <div className="button-group">
+                                                                {['left', 'center', 'right'].map((align) => (
+                                                                    <button
+                                                                        key={align}
+                                                                        onClick={() => updateNumberElement(element.id, { textAlign: align })}
+                                                                        className={`align-btn ${element.textAlign === align ? 'active' : ''}`}
+                                                                    >
+                                                                        {align.charAt(0).toUpperCase() + align.slice(1)}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="number-element-fields full-width">
+                                                            <label className="form-label">Position</label>
+                                                            <div className="grid-2">
+                                                                <div>
+                                                                    <label className="form-label">X: {element.x.toFixed(1)}%</label>
+                                                                    <input
+                                                                        type="range"
+                                                                        min="0"
+                                                                        max="100"
+                                                                        value={element.x}
+                                                                        onChange={(e) => updateNumberElement(element.id, { x: parseFloat(e.target.value) })}
+                                                                        className="form-input"
+                                                                    />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="form-label">Y: {element.y.toFixed(1)}%</label>
+                                                                    <input
+                                                                        type="range"
+                                                                        min="0"
+                                                                        max="100"
+                                                                        value={element.y}
+                                                                        onChange={(e) => updateNumberElement(element.id, { y: parseFloat(e.target.value) })}
+                                                                        className="form-input"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="number-element-preview">
+                                                            Preview: {generated 
+                                                                ? formatNumber(previewIndex + 1 + element.valueOffset)
+                                                                : formatNumber(42 + element.valueOffset)}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                
+                                <button onClick={addNumberElement} className="add-element-btn">
+                                    + Add Number Element
+                                </button>
+                            </div>
+                            
+                            {/* Text Styling (Legacy - for backward compatibility) */}
+                            <div className="card">
+                                <div className="card-title">🎨 Default Styling (for new elements)</div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Font Family</label>
+                                    <select 
+                                        value={fontFamily}
+                                        onChange={(e) => setFontFamily(e.target.value)}
+                                        className="select"
+                                    >
+                                        <option value="Arial">Arial</option>
+                                        <option value="Helvetica">Helvetica</option>
+                                        <option value="Times New Roman">Times New Roman</option>
+                                        <option value="Courier New">Courier New</option>
+                                        <option value="Georgia">Georgia</option>
+                                        <option value="Verdana">Verdana</option>
+                                    </select>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Font Size (pt)</label>
+                                    <input 
+                                        type="number"
+                                        value={fontSize}
+                                        onChange={(e) => setFontSize(Math.max(8, parseInt(e.target.value) || 8))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Text Color</label>
+                                    <input 
+                                        type="color"
+                                        value={textColor}
+                                        onChange={(e) => setTextColor(e.target.value)}
+                                        className="color-input"
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Alignment</label>
+                                    <div className="button-group">
+                                        {['left', 'center', 'right'].map((align) => (
+                                            <button
+                                                key={align}
+                                                onClick={() => setTextAlign(align)}
+                                                className={`align-btn ${textAlign === align ? 'active' : ''}`}
+                                            >
+                                                {align.charAt(0).toUpperCase() + align.slice(1)}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                
+                                <div className="info-text">
+                                    These settings are used as defaults when adding new number elements.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Canvas Area */}
+                        <div>
+                            <div className="card">
+                                <div className="canvas-header">
+                                    <div className="card-title" style={{marginBottom: 0}}>
+                                        🎯 Ticket Layout Designer
+                                    </div>
+                                    
+                                    <div style={{display: 'flex', gap: '8px'}}>
+                                        <button onClick={generateSequence} className="button btn-primary">
+                                            👁️ Preview
+                                        </button>
+                                        <button 
+                                            onClick={generatePDF}
+                                            disabled={!generated}
+                                            className={`button ${generated ? 'btn-success' : 'btn-disabled'}`}
+                                        >
+                                            💾 Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div className="info-box">
+                                    <div className="info-box-title">Instructions:</div>
+                                    <div>
+                                        Upload a background image for your ticket, then add and position multiple number elements. 
+                                        Each element can have its own styling and value offset. 
+                                        Drag elements on the canvas to position them, or use the sliders in the settings panel.
+                                        The layout will be applied to all {endNumber} tickets.
+                                    </div>
+                                </div>
+                                
+                                <div className="canvas-wrapper">
+                                    <div 
+                                        ref={canvasRef}
+                                        onMouseDown={handleMouseDown}
+                                        className="canvas"
+                                        style={{
+                                            aspectRatio: `${ticketWidth} / ${ticketHeight}`,
+                                            backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none'
+                                        }}
+                                    >
+                                        <div className="canvas-border"></div>
+                                        
+                                        {numberElements.map((element) => {
+                                            const isSelected = element.id === selectedElementId;
+                                            const isDraggingThis = isDragging && draggingElementId === element.id;
+                                            const displayNum = generated 
+                                                ? formatNumber(previewIndex + 1 + element.valueOffset)
+                                                : formatNumber(42 + element.valueOffset);
+                                            
+                                            return (
+                                                <div key={element.id} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+                                                    <div 
+                                                        className="number-element"
+                                                        style={{
+                                                            left: `${element.x}%`,
+                                                            top: `${element.y}%`,
+                                                            fontFamily: element.fontFamily,
+                                                            fontSize: `${element.fontSize}px`,
+                                                            color: element.textColor,
+                                                            textAlign: element.textAlign,
+                                                            cursor: isDraggingThis ? 'grabbing' : 'grab',
+                                                            border: isSelected ? '2px solid #3b82f6' : 'none',
+                                                            padding: isSelected ? '2px' : '0',
+                                                            borderRadius: isSelected ? '4px' : '0',
+                                                            backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+                                                            pointerEvents: 'auto'
+                                                        }}
+                                                    >
+                                                        {displayNum}
+                                                    </div>
+                                                    
+                                                    <div 
+                                                        className="position-dot"
+                                                        style={{
+                                                            left: `${element.x}%`,
+                                                            top: `${element.y}%`,
+                                                            background: isSelected ? '#3b82f6' : '#9ca3af',
+                                                            width: isSelected ? '14px' : '12px',
+                                                            height: isSelected ? '14px' : '12px',
+                                                            pointerEvents: 'none'
+                                                        }}
+                                                    ></div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                
+                                {generated && (
+                                    <div className="preview-controls">
+                                        <button 
+                                            onClick={() => setPreviewIndex(Math.max(0, previewIndex - 1))}
+                                            disabled={previewIndex === 0}
+                                            className="preview-btn"
+                                        >
+                                            Previous
+                                        </button>
+                                        
+                                        <span className="preview-text">
+                                            Number {previewIndex + 1} of {endNumber}
+                                        </span>
+                                        
+                                        <button 
+                                            onClick={() => setPreviewIndex(Math.min(endNumber - 1, previewIndex + 1))}
+                                            disabled={previewIndex >= endNumber - 1}
+                                            className="preview-btn"
+                                        >
+                                            Next
+                                        </button>
+                                    </div>
+                                )}
+                                
+                                {/* Sheet Preview */}
+                                <div className="sheet-preview">
+                                    <div className="sheet-preview-title">Legal Sheet Preview (Page 1)</div>
+                                    <div className="sheet-container">
+                                        <div className="sheet">
+                                            {Array.from({ length: ticketsPerPage }, (_, i) => {
+                                                const row = Math.floor(i / ticketsPerRow);
+                                                const col = i % ticketsPerRow;
+                                                const x = (sheetMarginLeft / sheetWidth) * 612 + col * (ticketWidth / sheetWidth) * 612;
+                                                const y = (sheetMarginTop / sheetHeight) * 1008 + row * (ticketHeight / sheetHeight) * 1008;
+                                                const w = (ticketWidth / sheetWidth) * 612;
+                                                const h = (ticketHeight / sheetHeight) * 1008;
+                                                
+                                                return (
+                                                    <div
+                                                        key={i}
+                                                        className="ticket"
+                                                        style={{
+                                                            left: `${x}px`,
+                                                            top: `${y}px`,
+                                                            width: `${w}px`,
+                                                            height: `${h}px`,
+                                                            backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+                                                            backgroundColor: backgroundImage ? 'transparent' : '#eff6ff'
+                                                        }}
+                                                    >
+                                                        {numberElements.map((element) => {
+                                                            const hexToRgb = (hex) => {
+                                                                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                                                                return result ? {
+                                                                    r: parseInt(result[1], 16),
+                                                                    g: parseInt(result[2], 16),
+                                                                    b: parseInt(result[3], 16)
+                                                                } : { r: 0, g: 0, b: 0 };
+                                                            };
+                                                            const elementRgb = hexToRgb(element.textColor);
+                                                            const displayNum = formatNumber(i + 1 + element.valueOffset);
+                                                            
+                                                            return (
+                                                                <div
+                                                                    key={element.id}
+                                                                    className="ticket-number"
+                                                                    style={{
+                                                                        left: `${element.x}%`,
+                                                                        top: `${element.y}%`,
+                                                                        fontSize: `${element.fontSize * 0.3}px`,
+                                                                        fontFamily: element.fontFamily,
+                                                                        color: `rgb(${elementRgb.r}, ${elementRgb.g}, ${elementRgb.b})`,
+                                                                        textAlign: element.textAlign
+                                                                    }}
+                                                                >
+                                                                    {displayNum}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<NumberGeneratorApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
